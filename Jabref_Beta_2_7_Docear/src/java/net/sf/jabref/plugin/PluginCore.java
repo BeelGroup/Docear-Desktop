@@ -41,6 +41,15 @@ public class PluginCore {
 
     static File userPluginDir = new File(System.getProperty("user.home")+"/.jabref/plugins");
 
+    private static String[] toPathArray(Collection<File> files) {
+        String[] paths = new String[files.size()];
+        int index = 0;
+        for (File file : files) {
+            paths[index++] = file.getPath();
+        }
+        return paths;
+    }
+
     static PluginLocation getLocationInsideJar(String context, String manifest) {
         URL jar = PluginCore.class
             .getResource(Util.joinPath(context, manifest));
@@ -141,8 +150,7 @@ public class PluginCore {
                     .warning(Globals
                         .lang("No plugins were found in the following folders:") +
                         "\n  " +
-                        Util.join(directoriesToSearch
-                            .toArray(new String[directoriesToSearch.size()]),
+                        Util.join(toPathArray(directoriesToSearch),
                             "\n  ", 0, directoriesToSearch.size()) +
                         "\n" +
                         Globals.lang("and inside the JabRef-jar:") +
@@ -173,10 +181,8 @@ public class PluginCore {
 
         } catch (Exception e) {
         	//DOCEAR changed from severe to warning 
-            log
-                .warning(Globals
-                    .lang("Error in starting plug-in system. Starting without, but some functionality may be missing.") +
-                    "\n" + e.getLocalizedMessage());
+            log.log(Level.WARNING, Globals
+                    .lang("Error in starting plug-in system. Starting without, but some functionality may be missing."), e);
         }
         return result;
     }

@@ -16,7 +16,6 @@ import org.docear.plugin.services.ServiceController;
 import org.docear.plugin.services.features.io.DocearConnectionProvider;
 import org.freeplane.core.util.LogUtils;
 import org.freeplane.core.util.TextUtils;
-import org.omg.CORBA.portable.UnknownException;
 
 import com.sun.jersey.api.client.ClientHandlerException;
 import com.sun.jersey.api.client.ClientResponse;
@@ -122,7 +121,7 @@ public class AccountRegisterer {
 			if(ts.ex instanceof DocearServiceException) {
 				throw (DocearServiceException)ts.ex;
 			}
-			throw new UnknownException(ts.ex);
+			throw new RuntimeException(ts.ex);
 			
 		}
 	}

@@ -143,7 +143,18 @@ public class FreeplaneGUIStarter implements FreeplaneStarter {
 			}
 			final MMapViewController mapViewController = new MMapViewController(controller);
 			viewController = new ApplicationViewController(controller, mapViewController, frame);
-			System.setSecurityManager(new FreeplaneSecurityManager());
+			try {
+				System.setSecurityManager(new FreeplaneSecurityManager());
+			}
+			catch (UnsupportedOperationException e) {
+				// Newer Java versions refuse to install a security manager. Docear uses
+				// it to sandbox scripted formulas. Without it those run unsandboxed,
+				// which is acceptable for a local desktop application.
+				LogUtils.warn("could not install the security manager", e);
+			}
+			catch (SecurityException e) {
+				LogUtils.warn("could not install the security manager", e);
+			}
 			mapViewController.addMapViewChangeListener(applicationResourceController.getLastOpenedList());
 			FilterController.install();
 			PrintController.install();
