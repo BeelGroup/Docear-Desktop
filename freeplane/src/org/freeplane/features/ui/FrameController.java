@@ -546,7 +546,16 @@ abstract public class FrameController implements ViewController {
 
 	public static void setLookAndFeel(final String lookAndFeel) {
 		try {
-			if (Compat.isMacOsX() || lookAndFeel.equals("default")) {
+			ModernLookAndFeel.installLafInfo();
+			if (isModernLookAndFeel(lookAndFeel)) {
+				// Instantiated directly rather than by class name: the theme class lives
+				// inside this bundle, so Class.forName through the system class loader
+				// would not find it. FlatLaf itself is on the launcher class path.
+				UIManager.setLookAndFeel(new ModernLookAndFeel());
+				Controller.getCurrentController().getResourceController().setProperty("lookandfeel",
+				    ModernLookAndFeel.CLASS_NAME);
+			}
+			else if (Compat.isMacOsX() || "default".equalsIgnoreCase(lookAndFeel)) {
 				UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
 			}
 			else {
@@ -583,6 +592,10 @@ abstract public class FrameController implements ViewController {
 			catch (Throwable t1){
 			}
 		}
+	}
+
+	private static boolean isModernLookAndFeel(final String lookAndFeel) {
+		return "modern".equalsIgnoreCase(lookAndFeel) || ModernLookAndFeel.CLASS_NAME.equals(lookAndFeel);
 	}
 
 	private static boolean setLookAndFeel(final String lookAndFeel, LookAndFeelInfo[] lafInfos) throws ClassNotFoundException,

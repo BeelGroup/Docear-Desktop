@@ -113,7 +113,9 @@ public class FreeplaneGUIStarter implements FreeplaneStarter {
 		super();
 		final File userPreferencesFile = ApplicationResourceController.getUserPreferencesFile();
 		firstRun = !userPreferencesFile.exists();
-		new UserPropertiesUpdater().importOldProperties();
+		final UserPropertiesUpdater userPropertiesUpdater = new UserPropertiesUpdater();
+		userPropertiesUpdater.importOldProperties();
+		userPropertiesUpdater.migrateLookAndFeel();
 		applicationResourceController = new ApplicationResourceController();
 	}
 

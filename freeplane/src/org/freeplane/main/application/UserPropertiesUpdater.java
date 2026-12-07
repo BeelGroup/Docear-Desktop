@@ -51,6 +51,7 @@ import org.freeplane.features.url.mindmapmode.MFileManager;
 public class UserPropertiesUpdater {
 	
 	final private static String[] PREVIOUS_VERSION_DIRS = {"1.2.x"};
+	private static final String MODERN_UI_MIGRATED = "modern_ui_migrated";
 	
 	void importOldProperties(){
 		final File userPreferencesFile = ApplicationResourceController.getUserPreferencesFile();
@@ -141,6 +142,39 @@ public class UserPropertiesUpdater {
 		}
 	}
 	
+	/**
+	 * Installations that were started before the flat theme existed have one of the
+	 * stock look and feels stored in their preferences. Switch them to the modern
+	 * theme once, so the redesign is visible without asking users to dig through
+	 * the preferences. A look and feel that a user picked deliberately from the
+	 * combo box is a class name and is left alone.
+	 */
+	void migrateLookAndFeel() {
+		final File userPreferencesFile = ApplicationResourceController.getUserPreferencesFile();
+		if (!userPreferencesFile.exists()) {
+			return;
+		}
+		try {
+			final Properties userProp = loadProperties(userPreferencesFile);
+			if (Boolean.parseBoolean(userProp.getProperty(MODERN_UI_MIGRATED)))
+				return;
+			final String lookAndFeel = userProp.getProperty("lookandfeel", "nimbus");
+			if (isStockLookAndFeel(lookAndFeel)) {
+				userProp.setProperty("lookandfeel", "modern");
+			}
+			userProp.setProperty(MODERN_UI_MIGRATED, "true");
+			saveProperties(userProp, userPreferencesFile);
+		}
+		catch (IOException e) {
+			LogUtils.warn("Could not migrate the look and feel setting");
+		}
+	}
+
+	private boolean isStockLookAndFeel(final String lookAndFeel) {
+		return "nimbus".equalsIgnoreCase(lookAndFeel) || "javax.swing.plaf.nimbus.NimbusLookAndFeel".equals(lookAndFeel)
+			|| "metal".equalsIgnoreCase(lookAndFeel) || "javax.swing.plaf.metal.MetalLookAndFeel".equals(lookAndFeel);
+	}
+
 	private void fixFontSize(Properties userProp, String name) {
 	    final Object defaultFontSizeObj = userProp.remove(name);
 	    if(defaultFontSizeObj == null)
