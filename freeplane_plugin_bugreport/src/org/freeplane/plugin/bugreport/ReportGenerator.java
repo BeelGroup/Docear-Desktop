@@ -219,7 +219,17 @@ public class ReportGenerator extends StreamHandler {
 	JButton logButton;
 	@Override
 	public synchronized void publish(final LogRecord record) {
-		final ViewController viewController = Controller.getCurrentController().getViewController();
+		final Controller controller = Controller.getCurrentController();
+		final ViewController viewController = controller == null ? null : controller.getViewController();
+		if (viewController == null) {
+			// Errors get logged before the view exists as well, for example while
+			// bundles start. There is nothing to report to yet, and dereferencing
+			// the view here used to throw a NullPointerException from inside the
+			// logging path, which replaced the original stack trace with a useless
+			// one of its own.
+			super.publish(record);
+			return;
+		}
 		if (out == null) {
 			out = new ByteArrayOutputStream();
 			setOutputStream(out);

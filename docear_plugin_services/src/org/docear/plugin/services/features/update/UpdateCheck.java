@@ -90,6 +90,12 @@ public class UpdateCheck extends ADocearServiceFeature {
 				minStatus = Version.StatusName.stable.name();
 			}				
 			xml = requestLatestVersionXml(minStatus);
+			if (xml == null) {
+				// The update service answers nothing when it is unreachable or when it
+				// reports a failure. There is no version to compare against, so stop
+				// here instead of failing while parsing.
+				return;
+			}
 			load(xml);
 			
 			final Version latestVersion = getLatestAvailableVersion();
@@ -114,7 +120,7 @@ public class UpdateCheck extends ADocearServiceFeature {
 			}
 			
 		} catch (Exception e) {
-			LogUtils.warn("org.docear.plugin.services.features.UpdateCheck.UpdateCheck(): "+e.getMessage());
+			LogUtils.warn("org.docear.plugin.services.features.UpdateCheck.UpdateCheck()", e);
 		}
 	}
 	
@@ -159,7 +165,7 @@ public class UpdateCheck extends ADocearServiceFeature {
 			reader.load(new StringReader(xml));			
 		}
 		catch (final Exception e) {
-			LogUtils.warn("org.docear.plugin.services.features.UpdateCheck.load: "+e.getMessage());
+			LogUtils.warn("org.docear.plugin.services.features.UpdateCheck.load", e);
 		}		
 	}
 	
@@ -179,7 +185,10 @@ public class UpdateCheck extends ADocearServiceFeature {
 	}
 	
 	public Version getLatestAvailableVersion() {
-		return this.application.getVersions().entrySet().iterator().next().getValue();		
+		if (this.application == null || this.application.getVersions() == null || this.application.getVersions().isEmpty()) {
+			return null;
+		}
+		return this.application.getVersions().entrySet().iterator().next().getValue();
 	}
 	
 	private IElementHandler getReleaseNotesCreator() {		

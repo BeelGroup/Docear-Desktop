@@ -344,6 +344,17 @@
 			<fileset dir="docear_launch4j" includes="*.exe" />
 			<fileset dir="docear_launch4j" includes="*.ini" />
 		</copy>
+
+		<!-- FlatLaf has to sit on the launcher class path (the system class loader), not
+		     inside an OSGi bundle: Swing resolves component UIs by class name through the
+		     system class loader, so a look and feel that only exists on a bundle class
+		     path installs but yields "no ComponentUI class for ..." for every component. -->
+		<copy file="${workspace}/freeplane/lib/flatlaf.jar" tofile="${build}/lib/flatlaf.jar" />
+		<jar destfile="${build}/framework.jar" update="true">
+			<manifest>
+				<attribute name="Class-Path" value="lib/flatlaf.jar" />
+			</manifest>
+		</jar>
 		<chmod file="${build}/${ApplicationNameToLowerCase}.sh" perm="ugo+rx" />
 	</target>
 
